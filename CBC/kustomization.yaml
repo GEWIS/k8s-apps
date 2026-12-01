@@ -12,5 +12,6 @@ resources:
   - restreamer
   - signal
   - slugshrink
+  - vaultwarden 
   - webhost
   - zulip
