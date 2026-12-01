@@ -1,0 +1,19 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: symposium-prod
+  namespace: flux-system
+spec:
+  interval: 1m
+  path: "./deploy/kustomize/overlays/production"
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: symposium
+  serviceAccountName: app-deployer
+  targetNamespace: symposium-prod
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: symposium-prod
