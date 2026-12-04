@@ -19,7 +19,7 @@ Each app directory contains three files:
 | `prod.yaml` | Flux `Kustomization` that deploys it into a target namespace (`prune: true`) |
 | `kustomization.yaml` | Bundles the above (+ optional `rbac-prod` for the namespace RoleBinding) |
 
-App groups (`ABC/`, `CBC/`, `board/`, `GEHACK/`, `gelift-tracker/`) are listed in the root `kustomization.yaml`, together with the `app-deployer` ServiceAccount (`service-account.yaml`, RBAC in `components/app-rbac/`).
+App groups (`ABC/`, `CBC/`, `board/`, `gelift-tracker/`) are listed in the root `kustomization.yaml`, together with the `app-deployer` ServiceAccount (`service-account.yaml`, RBAC in `components/app-rbac/`).
 
 ## Deploying / changing an app
 
