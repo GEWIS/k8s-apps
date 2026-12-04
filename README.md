@@ -11,23 +11,33 @@ flowchart LR
     B -->|actual manifests| C[cluster namespace<br/>e.g. aurora-prod]
 ```
 
-Each app directory contains three files:
+Each app directory contains a `source.yaml` (Flux `GitRepository` pointing at the app's deployments repo), a `kustomization.yaml` bundling it, and one directory per environment (`prod/`, `test/`):
 
 | File | Purpose |
 |---|---|
-| `source.yaml` | Flux `GitRepository` pointing at the app's deployments repo |
-| `prod.yaml` | Flux `Kustomization` that deploys it into a target namespace (`prune: true`) |
-| `kustomization.yaml` | Bundles the above (+ optional `rbac-prod` for the namespace RoleBinding) |
+| `<env>/<env>.yaml` | Flux `Kustomization` (`prune: true`) and the `Namespace` it deploys into |
+| `<env>/kustomization.yaml` | Bundles the above with the `components/app-namespace` component |
 
-App groups (`ABC/`, `CBC/`, `board/`, `gelift-tracker/`) are listed in the root `kustomization.yaml`, together with the `app-deployer` ServiceAccount (`service-account.yaml`, RBAC in `components/app-rbac/`).
+The namespace's name is the single source for everything else. The component reads it and sets the Flux object's `targetNamespace` (and `storageNamespace` for a `HelmRelease`), so do not set those by hand. From the same name, it creates per environment:
+
+- a ServiceAccount in `flux-system`, named after the namespace, that Flux deploys the app as (`serviceAccountName`);
+- the `app-deployer` Role and RoleBinding in the namespace, binding only that ServiceAccount;
+- the `app-quota` ResourceQuota (requests only; no LoadBalancer or NodePort Services) and the `app-defaults` LimitRange (default requests for containers that set none);
+- the label `gewis.nl/app-namespace: "true"` on the namespace.
+
+App groups (`ABC/`, `CBC/`, `board/`, `gelift-tracker/`) are listed in the root `kustomization.yaml`.
+
+### Hostnames
+
+In a labelled namespace, the cluster only admits IngressRoutes and Ingresses whose hosts are listed in the namespace's `gewis.nl/ingress-hosts` annotation (comma-separated, exact names; `*` allows any host). Without the annotation, no host is allowed. A route's match must be `Host(...)` combined with `&&`, or `Host(...) && (...)`; negation (`!`) and `HostRegexp` are refused. The external-dns `hostname` annotations are refused on Services, Ingresses and IngressRoutes. The policy itself lives in the infra repo: <https://gewis.github.io/infra/cluster/app-namespaces/>.
 
 ## Deploying / changing an app
 
 ### Existing app
-Edit the app's own deployments repo. This repo only needs changes if the source, branch, path, or namespace changes.
+Edit the app's own deployments repo. This repo only needs changes if the source, branch, path, namespace or a hostname changes; a new hostname is refused until it is in the Namespace's `gewis.nl/ingress-hosts` annotation.
 
 ### New app
-Create a directory with `source.yaml`, `prod.yaml`, `kustomization.yaml` (copy an existing one, e.g. `ABC/aurora/`), register it in its group's `kustomization.yaml`, and ensure the Flux `Kustomization` points at a path containing a valid kustomization. The source can be any Git forge, and is not restricted to the GEWIS (or even) GitHub
+Create a directory with `source.yaml`, `kustomization.yaml` and a `prod/` directory (copy an existing one, e.g. `ABC/aurora/`), list the app's hostnames in the Namespace's `gewis.nl/ingress-hosts` annotation, register it in its group's `kustomization.yaml`, and ensure the Flux `Kustomization` points at a path containing a valid kustomization. The source can be any Git forge, and is not restricted to the GEWIS (or even) GitHub
  
 After merging the PR, the new application will automatically be picked up by Flux CD and be depoyed.
 

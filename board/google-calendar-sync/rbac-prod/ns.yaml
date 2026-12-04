@@ -1,8 +1,0 @@
-apiVersion: builtin
-kind: NamespaceTransformer
-metadata:
-  name: ns
-  namespace: board
-fieldSpecs:
-  - path: metadata/namespace
-    create: true

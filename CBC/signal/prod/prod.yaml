@@ -1,0 +1,19 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: signal-prod
+  namespace: flux-system
+spec:
+  interval: 1m
+  path: "./signal"
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: signal
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: signal-prod
+  annotations:
+    gewis.nl/ingress-hosts: "signal-cli.gewis.nl"

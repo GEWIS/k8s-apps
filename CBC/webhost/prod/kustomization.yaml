@@ -4,4 +4,6 @@ kind: Kustomization
 resources:
   - release.yaml
   - auth
-  - rbac
+
+components:
+  - ../../../components/app-namespace

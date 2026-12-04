@@ -3,5 +3,4 @@ kind: Kustomization
 
 resources:
   - source.yaml
-  - prod.yaml
-  - rbac-prod
+  - prod

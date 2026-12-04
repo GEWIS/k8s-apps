@@ -1,8 +1,0 @@
-apiVersion: builtin
-kind: NamespaceTransformer
-metadata:
-  name: ns
-  namespace: parelpracht-prod
-fieldSpecs:
-  - path: metadata/namespace
-    create: true
