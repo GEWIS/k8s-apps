@@ -8,6 +8,9 @@ resources:
   - resource-quota.yaml
   - limit-range.yaml
 
+components:
+  - ../namespace-isolation
+
 patches:
   - target:
       kind: Namespace

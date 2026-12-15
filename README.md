@@ -24,6 +24,10 @@ The namespace's name is the single source for everything else. The component rea
 - the `app-deployer` Role and RoleBinding in the namespace, binding only that ServiceAccount;
 - the `app-quota` ResourceQuota (requests only; no LoadBalancer or NodePort Services) and the `app-defaults` LimitRange (default requests for containers that set none);
 - the label `gewis.nl/app-namespace: "true"` on the namespace.
+- the `namespace-isolation` CiliumNetworkPolicy, so pods accept connections only
+  from their own namespace plus what the cluster admits everywhere
+  (<https://gewis.github.io/infra/cluster/network-policies/>); an app's own repo
+  may add NetworkPolicies to admit more but cannot remove it.
 
 App groups (`ABC/`, `CBC/`, `board/`, `gelift-tracker/`) are listed in the root `kustomization.yaml`.
 
