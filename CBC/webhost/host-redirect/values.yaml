@@ -1,0 +1,8 @@
+# Each entry redirects every path on `from` to the same path on `to`
+# (https://from/x -> https://to/x).
+# `permanent` defaults to false (302), so browsers don't cache the target and
+# it can be changed later; set true for a 301.
+redirects: []
+#  - from: lustrum.gewis.nl
+#    to: 9eglinster.gewis.nl
+#    permanent: false

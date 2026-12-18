@@ -1,0 +1,32 @@
+{{- range .Values.redirects }}
+{{- $from := required "redirects[].from is required" .from }}
+{{- $to := required "redirects[].to is required" .to }}
+{{- $name := printf "redirect-%s" ($from | replace "." "-") | trunc 63 | trimSuffix "-" }}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ $name }}
+spec:
+  redirectRegex:
+    regex: {{ printf "^https?://%s/(.*)" ($from | replace "." "\\.") | quote }}
+    replacement: {{ printf "https://%s/${1}" $to | quote }}
+    permanent: {{ .permanent | default false }}
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: {{ $name }}
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`{{ $from }}`)
+      middlewares:
+        - name: {{ $name }}
+      # The middleware always redirects; Traefik still requires a service.
+      services:
+        - kind: TraefikService
+          name: noop@internal
+{{- end }}
