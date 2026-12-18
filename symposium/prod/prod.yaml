@@ -5,7 +5,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 1m
-  path: "./deploy/kustomize/overlays/production"
+  path: "./symposium/overlays/production"
   prune: true
   sourceRef:
     kind: GitRepository

@@ -5,6 +5,6 @@ metadata:
   namespace: flux-system
 spec:
   interval: 1m
-  url: https://github.com/GEWIS/gelift-tracker.git
+  url: https://github.com/GEWIS/misc-deployments.git
   ref:
     branch: main

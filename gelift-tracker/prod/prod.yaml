@@ -5,7 +5,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 1m
-  path: "./deploy/kustomize/overlays/k3s"
+  path: "./gelift-tracker/overlays/k3s"
   prune: true
   sourceRef:
     kind: GitRepository
