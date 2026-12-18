@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - release.yaml
   - auth
+  - redirects
 
 components:
   - ../../../components/app-namespace
