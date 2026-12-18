@@ -10,10 +10,10 @@ spec:
   sourceRef:
     kind: GitRepository
     name: symposium
-  serviceAccountName: app-deployer
-  targetNamespace: symposium-prod
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: symposium-prod
+  annotations:
+    gewis.nl/ingress-hosts: "symposium.gewis.nl"
