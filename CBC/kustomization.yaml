@@ -16,4 +16,5 @@ resources:
   - slugshrink
   - vaultwarden 
   - webhost
+  - wiki
   - zulip
