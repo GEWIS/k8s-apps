@@ -1,0 +1,44 @@
+name: source-policy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  gewis-sources:
+    name: All Flux sources point at GEWIS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject source URLs outside the GEWIS organization
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import sys
+
+          allowed = re.compile(
+              r"^(https://github\.com/GEWIS/"
+              r"|https://gewis\.github\.io/"
+              r"|ssh://git@github\.com/GEWIS/"
+              r"|git@github\.com:GEWIS/)"
+          )
+
+          bad = []
+          for path in pathlib.Path(".").rglob("*"):
+              if path.suffix not in {".yaml", ".yml"} or ".git" in path.parts:
+                  continue
+              for lineno, line in enumerate(path.read_text().splitlines(), 1):
+                  match = re.match(r"\s*url:\s*(.*?)\s*$", line)
+                  if not match:
+                      continue
+                  url = re.sub(r"\s+#.*$", "", match.group(1)).strip().strip("\"'")
+                  if not allowed.match(url):
+                      bad.append(f"{path}:{lineno}: {line.strip()}")
+
+          if bad:
+              print("::error::Flux source URL outside the GEWIS organization found:")
+              print("\n".join(bad))
+              sys.exit(1)
+          PY

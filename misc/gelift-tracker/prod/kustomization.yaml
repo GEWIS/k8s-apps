@@ -5,4 +5,4 @@ resources:
   - prod.yaml
 
 components:
-  - ../../components/app-namespace
+  - ../../../components/app-namespace

@@ -1,10 +1,10 @@
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: GitRepository
 metadata:
-  name: symposium
+  name: gelift-tracker
   namespace: flux-system
 spec:
   interval: 1m
-  url: https://github.com/ZiineZ/SymposiumForm.git
+  url: https://github.com/GEWIS/misc-deployments.git
   ref:
-    branch: master
+    branch: main

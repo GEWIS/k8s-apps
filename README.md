@@ -25,7 +25,7 @@ The namespace's name is the single source for everything else. The component rea
 - the `app-quota` ResourceQuota (requests only; no LoadBalancer or NodePort Services) and the `app-defaults` LimitRange (default requests for containers that set none);
 - the label `gewis.nl/app-namespace: "true"` on the namespace.
 
-App groups (`ABC/`, `CBC/`, `board/`, `gelift-tracker/`) are listed in the root `kustomization.yaml`.
+App groups (`ABC/`, `CBC/`, `board/`, `misc/`) are listed in the root `kustomization.yaml`.
 
 ### Hostnames
 
@@ -33,13 +33,22 @@ In a labelled namespace, the cluster only admits IngressRoutes and Ingresses who
 
 ## Deploying / changing an app
 
+### Sources
+
+Every Flux source must point inside the GEWIS GitHub organization:
+
+- `https://github.com/GEWIS/<repo>` (or `ssh://git@github.com/GEWIS/<repo>` / `git@github.com:GEWIS/<repo>`)
+- `https://gewis.github.io/...` for GEWIS-hosted Helm charts
+
+Deployment manifests must not point at personal accounts, forks, or other organisations. If an app's code or upstream lives outside GEWIS, mirror what is needed into a GEWIS repo and deploy from there. This is enforced in CI by `.github/workflows/source-policy.yml`.
+
 ### Existing app
 Edit the app's own deployments repo. This repo only needs changes if the source, branch, path, namespace or a hostname changes; a new hostname is refused until it is in the Namespace's `gewis.nl/ingress-hosts` annotation.
 
 ### New app
-Create a directory with `source.yaml`, `kustomization.yaml` and a `prod/` directory (copy an existing one, e.g. `ABC/aurora/`), list the app's hostnames in the Namespace's `gewis.nl/ingress-hosts` annotation, register it in its group's `kustomization.yaml`, and ensure the Flux `Kustomization` points at a path containing a valid kustomization. The source can be any Git forge, and is not restricted to the GEWIS (or even) GitHub
- 
-After merging the PR, the new application will automatically be picked up by Flux CD and be depoyed.
+Create the app's deployment repo inside the GEWIS GitHub organization, then create a directory here with `source.yaml`, `kustomization.yaml` and a `prod/` directory (copy an existing one, e.g. `ABC/aurora/`), list the app's hostnames in the Namespace's `gewis.nl/ingress-hosts` annotation, register it in its group's `kustomization.yaml`, and ensure the Flux `Kustomization` points at a path containing a valid kustomization. The source must satisfy the [Sources](#sources) policy.
+
+After merging the PR, the new application will automatically be picked up by Flux CD and be deployed.
 
 
 ## Secrets
