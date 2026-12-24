@@ -10,7 +10,7 @@ jobs:
     name: All Flux sources point at GEWIS
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Reject source URLs outside the GEWIS organization
         run: |
           python3 - <<'PY'
