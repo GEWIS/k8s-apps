@@ -37,10 +37,10 @@ In a labelled namespace, the cluster only admits IngressRoutes and Ingresses who
 
 Every Flux source must point inside the GEWIS GitHub organization:
 
-- `https://github.com/GEWIS/<repo>` (or `ssh://git@github.com/GEWIS/<repo>` / `git@github.com:GEWIS/<repo>`)
+- `https://github.com/GEWIS/<name>-deployments` (or `ssh://git@github.com/GEWIS/<name>-deployments` / `git@github.com:GEWIS/<name>-deployments`)
 - `https://gewis.github.io/...` for GEWIS-hosted Helm charts
 
-Deployment manifests must not point at personal accounts, forks, or other organisations. If an app's code or upstream lives outside GEWIS, mirror what is needed into a GEWIS repo and deploy from there. This is enforced in CI by `.github/workflows/source-policy.yml`.
+Deployment manifests must live in a `GEWIS/*-deployments` repo, not in personal accounts, forks, or other organisations. If an app's code or upstream lives outside GEWIS, mirror what is needed into a GEWIS repo and deploy from there. This is enforced in CI by `.github/workflows/source-policy.yml`.
 
 ### Existing app
 Edit the app's own deployments repo. This repo only needs changes if the source, branch, path, namespace or a hostname changes; a new hostname is refused until it is in the Namespace's `gewis.nl/ingress-hosts` annotation.

@@ -11,18 +11,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Reject source URLs outside the GEWIS organization
+      - name: Reject source URLs outside GEWIS *-deployments repos
         run: |
           python3 - <<'PY'
           import pathlib
           import re
           import sys
 
+          repo = r"[A-Za-z0-9_.-]+-deployments"
           allowed = re.compile(
-              r"^(https://github\.com/GEWIS/"
-              r"|https://gewis\.github\.io/"
-              r"|ssh://git@github\.com/GEWIS/"
-              r"|git@github\.com:GEWIS/)"
+              rf"^(?:"
+              rf"https://github\.com/GEWIS/{repo}(?:\.git)?/?"
+              rf"|https://gewis\.github\.io/\S*"
+              rf"|ssh://git@github\.com/GEWIS/{repo}(?:\.git)?/?"
+              rf"|git@github\.com:GEWIS/{repo}(?:\.git)?"
+              rf")$"
           )
 
           bad = []
@@ -38,7 +41,7 @@ jobs:
                       bad.append(f"{path}:{lineno}: {line.strip()}")
 
           if bad:
-              print("::error::Flux source URL outside the GEWIS organization found:")
+              print("::error::Flux source URL must point at a GEWIS *-deployments repo (or a gewis.github.io chart):")
               print("\n".join(bad))
               sys.exit(1)
           PY
